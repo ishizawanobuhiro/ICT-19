@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>詳細・編集・削除</title>
+<style>
+  body {
+    font-family: Meiryo, "Hiragino Kaku Gothic ProN", sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 0;
+    color: #222;
+  }
+  .container {
+    width: 1000px;
+    max-width: 95%;
+    margin: 40px auto;
+    border: 1px solid #333;
+    padding: 15px;
+    background: #fff;
+    box-sizing: border-box;
+  }
+  .dialog-container {
+    width: 700px;
+    max-width: 95%;
+    margin: 80px auto;
+    border: 1px solid #333;
+    background: #fff;
+    box-sizing: border-box;
+  }
+  .header {
+    background: #0f5d7d;
+    color: #fff;
+    padding: 25px;
+  }
+  .dialog-header {
+    background: #0f5d7d;
+    color: #fff;
+    padding: 20px;
+  }
+  .header h2, .dialog-header h2 {
+    margin: 0;
+  }
+  .search-area {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .search-area input {
+    width: 260px;
+    height: 34px;
+    padding: 0 8px;
+    box-sizing: border-box;
+  }
+  .btn {
+    padding: 8px 16px;
+    cursor: pointer;
+    background: #fff;
+    color: #222;
+    border: 1px solid #555;
+    font-size: 14px;
+  }
+  .btn:hover {
+    background: #eef6fa;
+  }
+  .meta-bar {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+  }
+  th {
+    background: #0f5d7d;
+    color: #fff;
+    padding: 10px;
+    border: 1px solid #0d4b66;
+    text-align: center;
+  }
+  td {
+    padding: 10px;
+    border: 1px solid #ddd;
+  }
+  td.num {
+    text-align: right;
+  }
+  td.action {
+    text-align: center;
+    white-space: nowrap;
+  }
+  td input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 34px;
+    padding: 0 6px;
+  }
+  .error-box {
+    margin-top: 20px;
+    background: #ffecec;
+    border: 2px solid #d8000c;
+    color: #d8000c;
+    padding: 15px;
+  }
+  .error-box ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+  }
+  .error-input {
+    border: 2px solid #d8000c !important;
+    background: #fff5f5;
+  }
+  .buttons {
+    text-align: center;
+    margin-top: 40px;
+    margin-bottom: 15px;
+  }
+  .save, .register-btn {
+    width: 130px;
+    height: 40px;
+    margin-right: 20px;
+    cursor: pointer;
+    background: #0f5d7d;
+    color: #fff;
+    border: none;
+    font-size: 14px;
+  }
+  .cancel, .cancel-btn {
+    width: 130px;
+    height: 40px;
+    cursor: pointer;
+    background: #fff;
+    color: #0f5d7d;
+    border: 2px solid #0f5d7d;
+    font-size: 14px;
+  }
+  .delete {
+    background: #d8000c;
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .delete-lg {
+    background: #d8000c;
+    color: #fff;
+    border: none;
+    width: 120px;
+    height: 40px;
+    margin-right: 20px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .content {
+    padding: 40px;
+    text-align: center;
+  }
+  .info {
+    margin: 24px 0;
+    line-height: 2;
+    font-size: 16px;
+  }
+  .primary-btn {
+    width: 180px;
+    height: 40px;
+    margin-top: 24px;
+    cursor: pointer;
+    background: #0f5d7d;
+    color: #fff;
+    border: none;
+    font-size: 14px;
+  }
+  .hidden {
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h2>詳細・編集・削除</h2>
+  </div>
+
+  <div id="edit-error-box" class="error-box hidden">
+    <strong>入力エラー</strong>
+    <ul id="edit-error-list"></ul>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>管理番号</th>
+        <th>メーカー</th>
+        <th>製品名</th>
+        <th>製品番号</th>
+        <th>単価</th>
+        <th>在庫数</th>
+        <th>削除</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><input type="text" id="edit-id"></td>
+        <td><input type="text" id="edit-maker"></td>
+        <td><input type="text" id="edit-name"></td>
+        <td><input type="text" id="edit-code"></td>
+        <td><input type="number" id="edit-price"></td>
+        <td><input type="number" id="edit-stock"></td>
+        <td class="action">
+          <button type="button" class="delete" onclick="goDeleteConfirm()">削除</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="buttons">
+    <button type="button" class="save" onclick="handleUpdate()">変更保存</button>
+    <a href="ichiran-kensaku.html"><button type="button" class="cancel">キャンセル</button></a>
+  </div>
+</div>
+
+<script src="common.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const targetId = params.get("id") || "";
+let targetIndex = -1;
+
+const fields = {
+  "管理番号": document.getElementById("edit-id"),
+  "メーカー名": document.getElementById("edit-maker"),
+  "製品名": document.getElementById("edit-name"),
+  "製品番号": document.getElementById("edit-code"),
+  "単価": document.getElementById("edit-price"),
+  "在庫数": document.getElementById("edit-stock")
+};
+
+(async function init() {
+  const items = await loadItems(false);
+  targetIndex = items.findIndex((x) => x["管理番号"] === targetId);
+  if (targetIndex < 0) {
+    alert("対象のデータが見つかりませんでした。一覧へ戻ります。");
+    location.href = "ichiran-kensaku.html";
+    return;
+  }
+  const item = items[targetIndex];
+  fields["管理番号"].value = item["管理番号"];
+  fields["メーカー名"].value = item["メーカー名"];
+  fields["製品名"].value = item["製品名"];
+  fields["製品番号"].value = item["製品番号"];
+  fields["単価"].value = item["単価"];
+  fields["在庫数"].value = item["在庫数"];
+})();
+
+async function handleUpdate() {
+  Object.values(fields).forEach((el) => el.classList.remove("error-input"));
+
+  const payload = {
+    "管理番号": fields["管理番号"].value.trim(),
+    "メーカー名": fields["メーカー名"].value.trim(),
+    "製品名": fields["製品名"].value.trim(),
+    "製品番号": fields["製品番号"].value.trim(),
+    "単価": fields["単価"].value,
+    "在庫数": fields["在庫数"].value
+  };
+
+  const { errors, invalidFields, price, stock } = validateItemData(payload);
+  const errBox = document.getElementById("edit-error-box");
+  const errList = document.getElementById("edit-error-list");
+
+  if (errors.length > 0) {
+    Object.keys(invalidFields).forEach((key) => {
+      if (fields[key]) fields[key].classList.add("error-input");
+    });
+    errList.innerHTML = errors.map((e) => `<li>${escapeHtml(e)}</li>`).join("");
+    errBox.classList.remove("hidden");
+    return;
+  }
+
+  errBox.classList.add("hidden");
+  const items = await loadItems(false);
+  items[targetIndex] = {
+    "管理番号": payload["管理番号"],
+    "メーカー名": payload["メーカー名"],
+    "製品名": payload["製品名"],
+    "製品番号": payload["製品番号"],
+    "単価": price,
+    "在庫数": stock
+  };
+  saveItems(items);
+  location.href = "koushinn-kannryou.html";
+}
+
+function goDeleteConfirm() {
+  const currentId = encodeURIComponent(fields["管理番号"].value.trim() || targetId);
+  const fromPage = encodeURIComponent(`hensyuu-sakujyo.html?id=${encodeURIComponent(targetId)}`);
+  location.href = `sakujyo-kakunin.html?id=${currentId}&from=${fromPage}`;
+}
+</script>
+</body>
+</html>

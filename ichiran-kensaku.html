@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>在庫一覧・検索</title>
+<style>
+  body {
+    font-family: Meiryo, "Hiragino Kaku Gothic ProN", sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 0;
+    color: #222;
+  }
+  .container {
+    width: 1000px;
+    max-width: 95%;
+    margin: 40px auto;
+    border: 1px solid #333;
+    padding: 15px;
+    background: #fff;
+    box-sizing: border-box;
+  }
+  .dialog-container {
+    width: 700px;
+    max-width: 95%;
+    margin: 80px auto;
+    border: 1px solid #333;
+    background: #fff;
+    box-sizing: border-box;
+  }
+  .header {
+    background: #0f5d7d;
+    color: #fff;
+    padding: 25px;
+  }
+  .dialog-header {
+    background: #0f5d7d;
+    color: #fff;
+    padding: 20px;
+  }
+  .header h2, .dialog-header h2 {
+    margin: 0;
+  }
+  .search-area {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .search-area input {
+    width: 260px;
+    height: 34px;
+    padding: 0 8px;
+    box-sizing: border-box;
+  }
+  .btn {
+    padding: 8px 16px;
+    cursor: pointer;
+    background: #fff;
+    color: #222;
+    border: 1px solid #555;
+    font-size: 14px;
+  }
+  .btn:hover {
+    background: #eef6fa;
+  }
+  .meta-bar {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+  }
+  th {
+    background: #0f5d7d;
+    color: #fff;
+    padding: 10px;
+    border: 1px solid #0d4b66;
+    text-align: center;
+  }
+  td {
+    padding: 10px;
+    border: 1px solid #ddd;
+  }
+  td.num {
+    text-align: right;
+  }
+  td.action {
+    text-align: center;
+    white-space: nowrap;
+  }
+  td input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 34px;
+    padding: 0 6px;
+  }
+  .error-box {
+    margin-top: 20px;
+    background: #ffecec;
+    border: 2px solid #d8000c;
+    color: #d8000c;
+    padding: 15px;
+  }
+  .error-box ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+  }
+  .error-input {
+    border: 2px solid #d8000c !important;
+    background: #fff5f5;
+  }
+  .buttons {
+    text-align: center;
+    margin-top: 40px;
+    margin-bottom: 15px;
+  }
+  .save, .register-btn {
+    width: 130px;
+    height: 40px;
+    margin-right: 20px;
+    cursor: pointer;
+    background: #0f5d7d;
+    color: #fff;
+    border: none;
+    font-size: 14px;
+  }
+  .cancel, .cancel-btn {
+    width: 130px;
+    height: 40px;
+    cursor: pointer;
+    background: #fff;
+    color: #0f5d7d;
+    border: 2px solid #0f5d7d;
+    font-size: 14px;
+  }
+  .delete {
+    background: #d8000c;
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .delete-lg {
+    background: #d8000c;
+    color: #fff;
+    border: none;
+    width: 120px;
+    height: 40px;
+    margin-right: 20px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .content {
+    padding: 40px;
+    text-align: center;
+  }
+  .info {
+    margin: 24px 0;
+    line-height: 2;
+    font-size: 16px;
+  }
+  .primary-btn {
+    width: 180px;
+    height: 40px;
+    margin-top: 24px;
+    cursor: pointer;
+    background: #0f5d7d;
+    color: #fff;
+    border: none;
+    font-size: 14px;
+  }
+  .hidden {
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h2>在庫一覧・検索</h2>
+    <div class="search-area">
+      <input type="text" id="search-keyword" placeholder="管理番号・メーカー・製品名・製品番号で検索">
+      <button type="button" class="btn" onclick="applyFilter()">絞り込み</button>
+      <button type="button" class="btn" onclick="resetFilter()">クリア</button>
+      <div style="flex:1"></div>
+      <a href="shinki-touroku.html"><button type="button" class="btn">新規登録</button></a>
+    </div>
+  </div>
+
+  <div class="meta-bar">
+    <div id="item-count">表示件数: 0件</div>
+    <button type="button" class="btn" onclick="handleResetFromCsv()">CSVから初期100件データにリセット</button>
+  </div>
+
+  <div id="list-error-box" class="error-box hidden">
+    <strong>読み込みエラー</strong>
+    <div id="list-error-msg"></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>管理番号</th>
+        <th>メーカー</th>
+        <th>製品名</th>
+        <th>製品番号</th>
+        <th>単価</th>
+        <th>在庫数</th>
+        <th colspan="2">操作</th>
+      </tr>
+    </thead>
+    <tbody id="inventory-tbody"></tbody>
+  </table>
+</div>
+
+<script src="common.js"></script>
+<script>
+let allItems = [];
+let filteredItems = [];
+
+function renderList() {
+  const tbody = document.getElementById("inventory-tbody");
+  const countEl = document.getElementById("item-count");
+  tbody.innerHTML = "";
+
+  filteredItems.forEach((item) => {
+    const encodedId = encodeURIComponent(item["管理番号"]);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${escapeHtml(item["管理番号"])}</td>
+      <td>${escapeHtml(item["メーカー名"])}</td>
+      <td>${escapeHtml(item["製品名"])}</td>
+      <td>${escapeHtml(item["製品番号"])}</td>
+      <td class="num">${Number(item["単価"]).toLocaleString()}</td>
+      <td class="num">${Number(item["在庫数"]).toLocaleString()}</td>
+      <td class="action"><a href="hensyuu-sakujyo.html?id=${encodedId}"><button type="button" class="btn">詳細</button></a></td>
+      <td class="action"><a href="sakujyo-kakunin.html?id=${encodedId}&from=ichiran-kensaku.html"><button type="button" class="delete">削除</button></a></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  countEl.textContent = `表示件数: ${filteredItems.length}件（全${allItems.length}件）`;
+}
+
+function applyFilter() {
+  const kw = document.getElementById("search-keyword").value.trim().toLowerCase();
+  if (!kw) {
+    filteredItems = [...allItems];
+  } else {
+    filteredItems = allItems.filter((item) =>
+      [item["管理番号"], item["メーカー名"], item["製品名"], item["製品番号"]]
+        .some((v) => String(v || "").toLowerCase().includes(kw))
+    );
+  }
+  renderList();
+}
+
+function resetFilter() {
+  document.getElementById("search-keyword").value = "";
+  filteredItems = [...allItems];
+  renderList();
+}
+
+async function handleResetFromCsv() {
+  try {
+    allItems = await loadItems(true);
+    resetFilter();
+  } catch (err) {
+    const box = document.getElementById("list-error-box");
+    document.getElementById("list-error-msg").textContent = err.message;
+    box.classList.remove("hidden");
+  }
+}
+
+(async function init() {
+  try {
+    allItems = await loadItems(false);
+    filteredItems = [...allItems];
+    renderList();
+  } catch (err) {
+    const box = document.getElementById("list-error-box");
+    document.getElementById("list-error-msg").textContent = err.message;
+    box.classList.remove("hidden");
+  }
+})();
+</script>
+</body>
+</html>
