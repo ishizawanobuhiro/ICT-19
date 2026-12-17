@@ -9,6 +9,22 @@ const sampleData = [
 // 在庫不足とみなす境界値（設定値以下で警告）
 const LOW_STOCK_THRESHOLD = 3;
 
+// localStorage でデータを共有するためのキーとヘルパー関数
+const STORAGE_KEY = 'inventoryData';
+
+function getInventoryData() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    return JSON.parse(saved);
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleData));
+  return [...sampleData];
+}
+
+function saveInventoryData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
 // 一覧表示を画面に描画する関数
 function renderTable(data) {
   const tbody = document.getElementById('inventory-list');
@@ -40,9 +56,9 @@ document.getElementById('btn-search').addEventListener('click', () => {
   const keyword = document.getElementById('search-keyword').value.toLowerCase();
   const statusFilter = document.getElementById('filter-status').value;
 
-  const filtered = sampleData.filter(item => {
+  const filtered = getInventoryData().filter(item => {
     // キーワード検索（製品名またはメーカー名）
-    const matchKeyword = item.name.toLowerCase().includes(keyword) || 
+    const matchKeyword = item.name.toLowerCase().includes(keyword) ||
                          item.maker.toLowerCase().includes(keyword);
 
     // ステータス絞り込み
@@ -65,8 +81,8 @@ document.getElementById('btn-new').addEventListener('click', () => {
 });
 
 function goToDetail(id) {
-  alert(`管理番号: ${id} の詳細・編集画面へ遷移します`);
+  location.href = `kanekoindex.html?id=${encodeURIComponent(id)}`;
 }
 
 // 初期表示
-renderTable(sampleData);
+renderTable(getInventoryData());
