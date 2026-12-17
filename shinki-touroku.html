@@ -3,276 +3,295 @@
 <head>
 <meta charset="UTF-8">
 <title>新規登録</title>
+
 <style>
-  body {
-    font-family: Meiryo, "Hiragino Kaku Gothic ProN", sans-serif;
-    background: #f5f5f5;
-    margin: 0;
-    padding: 0;
-    color: #222;
-  }
-  .container {
-    width: 1000px;
-    max-width: 95%;
-    margin: 40px auto;
-    border: 1px solid #333;
-    padding: 15px;
-    background: #fff;
-    box-sizing: border-box;
-  }
-  .dialog-container {
-    width: 700px;
-    max-width: 95%;
-    margin: 80px auto;
-    border: 1px solid #333;
-    background: #fff;
-    box-sizing: border-box;
-  }
-  .header {
-    background: #0f5d7d;
-    color: #fff;
-    padding: 25px;
-  }
-  .dialog-header {
-    background: #0f5d7d;
-    color: #fff;
-    padding: 20px;
-  }
-  .header h2, .dialog-header h2 {
-    margin: 0;
-  }
-  .search-area {
-    margin-top: 20px;
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .search-area input {
-    width: 260px;
-    height: 34px;
-    padding: 0 8px;
-    box-sizing: border-box;
-  }
-  .btn {
-    padding: 8px 16px;
-    cursor: pointer;
-    background: #fff;
-    color: #222;
-    border: 1px solid #555;
-    font-size: 14px;
-  }
-  .btn:hover {
-    background: #eef6fa;
-  }
-  .meta-bar {
-    margin-top: 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 14px;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  table {
-    width: 100%;
-    margin-top: 20px;
-    border-collapse: collapse;
-  }
-  th {
-    background: #0f5d7d;
-    color: #fff;
-    padding: 10px;
-    border: 1px solid #0d4b66;
-    text-align: center;
-  }
-  td {
-    padding: 10px;
-    border: 1px solid #ddd;
-  }
-  td.num {
-    text-align: right;
-  }
-  td.action {
-    text-align: center;
-    white-space: nowrap;
-  }
-  td input {
-    width: 100%;
-    box-sizing: border-box;
-    height: 34px;
-    padding: 0 6px;
-  }
-  .error-box {
-    margin-top: 20px;
-    background: #ffecec;
-    border: 2px solid #d8000c;
-    color: #d8000c;
-    padding: 15px;
-  }
-  .error-box ul {
-    margin: 8px 0 0;
-    padding-left: 20px;
-  }
-  .error-input {
-    border: 2px solid #d8000c !important;
-    background: #fff5f5;
-  }
-  .buttons {
-    text-align: center;
-    margin-top: 40px;
-    margin-bottom: 15px;
-  }
-  .save, .register-btn {
-    width: 130px;
-    height: 40px;
-    margin-right: 20px;
-    cursor: pointer;
-    background: #0f5d7d;
-    color: #fff;
-    border: none;
-    font-size: 14px;
-  }
-  .cancel, .cancel-btn {
-    width: 130px;
-    height: 40px;
-    cursor: pointer;
-    background: #fff;
-    color: #0f5d7d;
-    border: 2px solid #0f5d7d;
-    font-size: 14px;
-  }
-  .delete {
-    background: #d8000c;
-    color: #fff;
-    border: none;
-    padding: 6px 14px;
-    cursor: pointer;
-    font-size: 14px;
-  }
-  .delete-lg {
-    background: #d8000c;
-    color: #fff;
-    border: none;
-    width: 120px;
-    height: 40px;
-    margin-right: 20px;
-    cursor: pointer;
-    font-size: 14px;
-  }
-  .content {
-    padding: 40px;
-    text-align: center;
-  }
-  .info {
-    margin: 24px 0;
-    line-height: 2;
-    font-size: 16px;
-  }
-  .primary-btn {
-    width: 180px;
-    height: 40px;
-    margin-top: 24px;
-    cursor: pointer;
-    background: #0f5d7d;
-    color: #fff;
-    border: none;
-    font-size: 14px;
-  }
-  .hidden {
-    display: none;
-  }
+body{
+    font-family:Meiryo;
+    background:#f5f5f5;
+}
+
+.container{
+    width:1000px;
+    margin:40px auto;
+    border:1px solid #333;
+    background:white;
+    padding:15px;
+}
+
+.header{
+    background:#0f5d7d;
+    color:white;
+    padding:25px;
+}
+
+/* エラーメッセージ表示エリア（UI定義書：画面レイアウト2準拠） */
+.error-box{
+    display:none;
+    margin-top:20px;
+    padding:12px 16px;
+    background:#ffecec;
+    border:1px solid #d8000c;
+    color:#d8000c;
+}
+
+.error-box.is-visible{
+    display:block;
+}
+
+.error-box p{
+    margin:0 0 6px;
+    font-weight:bold;
+}
+
+.error-box ul{
+    margin:0;
+    padding-left:20px;
+}
+
+table{
+    width:100%;
+    margin-top:35px;
+    border-collapse:collapse;
+}
+
+th{
+    background:#0f5d7d;
+    color:white;
+    padding:10px;
+}
+
+td{
+    border:1px solid #ddd;
+    padding:10px;
+}
+
+input{
+    width:100%;
+    box-sizing:border-box;
+    padding:4px;
+}
+
+input[readonly]{
+    background:#efefef;
+    color:#767676;
+}
+
+input.is-error{
+    border:1px solid #ff0000;
+    background:#fff5f5;
+}
+
+.buttons{
+    margin-top:50px;
+    text-align:center;
+}
+
+button{
+    width:120px;
+    height:40px;
+    margin:0 20px;
+    cursor:pointer;
+}
 </style>
 </head>
 <body>
+
 <div class="container">
-  <div class="header">
-    <h2>新規登録</h2>
-  </div>
 
-  <div id="create-error-box" class="error-box hidden">
-    <strong>入力エラー</strong>
-    <ul id="create-error-list"></ul>
-  </div>
+    <div class="header">
+        <h2>新規登録</h2>
+    </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>管理番号</th>
-        <th>メーカー</th>
-        <th>製品名</th>
-        <th>製品番号</th>
-        <th>単価</th>
-        <th>在庫数</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><input type="text" id="create-id" placeholder="例: ST-0101"></td>
-        <td><input type="text" id="create-maker" placeholder="例: コクヨ"></td>
-        <td><input type="text" id="create-name" placeholder="例: キャンパスノート A4"></td>
-        <td><input type="text" id="create-code" placeholder="例: ノ-816A"></td>
-        <td><input type="number" id="create-price" placeholder="例: 200"></td>
-        <td><input type="number" id="create-stock" placeholder="例: 30"></td>
-      </tr>
-    </tbody>
-  </table>
+    <div id="errorBox" class="error-box" role="alert">
+        <p>入力内容にエラーがあります。</p>
+        <ul id="errorList"></ul>
+    </div>
 
-  <div class="buttons">
-    <button type="button" class="register-btn" onclick="handleCreate()">登録</button>
-    <a href="ichiran-kensaku.html"><button type="button" class="cancel-btn">キャンセル</button></a>
-  </div>
+    <form id="registerForm" novalidate>
+        <table>
+            <tr>
+                <th>管理番号</th>
+                <th>メーカー</th>
+                <th>製品名</th>
+                <th>製品番号</th>
+                <th>単価</th>
+                <th>在庫数</th>
+            </tr>
+
+            <tr>
+                <td><input type="text" value="自動採番" readonly></td>
+                <td><input type="text" id="manufacturer" name="manufacturer"></td>
+                <td><input type="text" id="product_name" name="product_name"></td>
+                <td><input type="text" id="product_code" name="product_code"></td>
+                <td><input type="number" id="unit_price" name="unit_price" min="0" max="99999"></td>
+                <td><input type="number" id="stock_quantity" name="stock_quantity" min="0" max="99999"></td>
+            </tr>
+        </table>
+
+        <div class="buttons">
+            <button type="submit" id="submitBtn">登録</button>
+            <button type="button" id="cancelBtn">キャンセル</button>
+        </div>
+    </form>
+
 </div>
 
-<script src="common.js"></script>
 <script>
-async function handleCreate() {
-  const fields = {
-    "管理番号": document.getElementById("create-id"),
-    "メーカー名": document.getElementById("create-maker"),
-    "製品名": document.getElementById("create-name"),
-    "製品番号": document.getElementById("create-code"),
-    "単価": document.getElementById("create-price"),
-    "在庫数": document.getElementById("create-stock")
-  };
+// ======================================================
+// 【チーム合体時の調整ポイント】
+// ======================================================
+const REGISTER_API_URL  = 'register.php';         // DB登録処理のPHP
+const COMPLETE_PAGE_URL = 'touroku-kanryou.html'; // 登録完了画面
+const LIST_PAGE_URL     = 'index.html';           // 在庫一覧・検索画面（一覧担当のファイル名に合わせる）
 
-  Object.values(fields).forEach((el) => el.classList.remove("error-input"));
+// 製品名の半角入力を許可する場合は true（UI定義書の「全角のみ」に厳密に合わせるなら false）
+const ALLOW_HALFWIDTH_PRODUCT_NAME = true;
 
-  const payload = {
-    "管理番号": fields["管理番号"].value.trim(),
-    "メーカー名": fields["メーカー名"].value.trim(),
-    "製品名": fields["製品名"].value.trim(),
-    "製品番号": fields["製品番号"].value.trim(),
-    "単価": fields["単価"].value,
-    "在庫数": fields["在庫数"].value
-  };
-
-  const { errors, invalidFields, price, stock } = validateItemData(payload);
-  const errBox = document.getElementById("create-error-box");
-  const errList = document.getElementById("create-error-list");
-
-  if (errors.length > 0) {
-    Object.keys(invalidFields).forEach((key) => {
-      if (fields[key]) fields[key].classList.add("error-input");
-    });
-    errList.innerHTML = errors.map((e) => `<li>${escapeHtml(e)}</li>`).join("");
-    errBox.classList.remove("hidden");
-    return;
-  }
-
-  errBox.classList.add("hidden");
-  const items = await loadItems(false);
-  items.push({
-    "管理番号": payload["管理番号"],
-    "メーカー名": payload["メーカー名"],
-    "製品名": payload["製品名"],
-    "製品番号": payload["製品番号"],
-    "単価": price,
-    "在庫数": stock
-  });
-  saveItems(items);
-  location.href = "touroku-kanryou.html";
+// 全角=2バイト、半角=1バイトでカウント
+function getByteLength(str) {
+    let bytes = 0;
+    for (const ch of str) {
+        bytes += /^[\x00-\x7F]$/.test(ch) ? 1 : 2;
+    }
+    return bytes;
 }
+
+const form      = document.getElementById('registerForm');
+const errorBox  = document.getElementById('errorBox');
+const errorList = document.getElementById('errorList');
+const submitBtn = document.getElementById('submitBtn');
+const cancelBtn = document.getElementById('cancelBtn');
+
+const fields = {
+    manufacturer:   document.getElementById('manufacturer'),
+    product_name:   document.getElementById('product_name'),
+    product_code:   document.getElementById('product_code'),
+    unit_price:     document.getElementById('unit_price'),
+    stock_quantity: document.getElementById('stock_quantity'),
+};
+
+function clearErrors() {
+    errorBox.classList.remove('is-visible');
+    errorList.innerHTML = '';
+    Object.values(fields).forEach(el => el.classList.remove('is-error'));
+}
+
+function showErrors(errors, errorFieldNames = []) {
+    errorList.innerHTML = '';
+    errors.forEach(msg => {
+        const li = document.createElement('li');
+        li.textContent = msg;
+        errorList.appendChild(li);
+    });
+    errorFieldNames.forEach(name => {
+        if (fields[name]) {
+            fields[name].classList.add('is-error');
+        }
+    });
+    errorBox.classList.add('is-visible');
+}
+
+// イベントNo.02：キャンセルボタン
+cancelBtn.addEventListener('click', () => {
+    location.href = LIST_PAGE_URL;
+});
+
+// イベントNo.01：登録ボタン
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+
+    const data = {
+        manufacturer:   fields.manufacturer.value.trim(),
+        product_name:   fields.product_name.value.trim(),
+        product_code:   fields.product_code.value.trim(),
+        unit_price:     fields.unit_price.value.trim(),
+        stock_quantity: fields.stock_quantity.value.trim(),
+    };
+
+    const errors = [];
+    const errorFields = [];
+
+    // メーカー：全角/半角、50バイト以内
+    if (data.manufacturer === '') {
+        errors.push('メーカーを入力してください。');
+        errorFields.push('manufacturer');
+    } else if (getByteLength(data.manufacturer) > 50) {
+        errors.push('メーカーは50バイト以内（全角25文字／半角50文字以内）で入力してください。');
+        errorFields.push('manufacturer');
+    }
+
+    // 製品名：全角（設定により半角可）、50バイト以内
+    if (data.product_name === '') {
+        errors.push('製品名を入力してください。');
+        errorFields.push('product_name');
+    } else if (!ALLOW_HALFWIDTH_PRODUCT_NAME && /[\x20-\x7E]/.test(data.product_name)) {
+        errors.push('製品名は全角で入力してください。');
+        errorFields.push('product_name');
+    } else if (getByteLength(data.product_name) > 50) {
+        errors.push('製品名は50バイト以内（全角25文字／半角50文字以内）で入力してください。');
+        errorFields.push('product_name');
+    }
+
+    // 製品番号：全角/半角、20バイト以内
+    if (data.product_code === '') {
+        errors.push('製品番号を入力してください。');
+        errorFields.push('product_code');
+    } else if (getByteLength(data.product_code) > 20) {
+        errors.push('製品番号は20バイト以内（半角20文字以内）で入力してください。');
+        errorFields.push('product_code');
+    }
+
+    // 単価：半角数字5桁以内（0〜99999）
+    if (data.unit_price === '') {
+        errors.push('単価を入力してください。');
+        errorFields.push('unit_price');
+    } else if (!/^\d{1,5}$/.test(data.unit_price)) {
+        errors.push('単価は半角数字5桁以内（0〜99999）で入力してください。');
+        errorFields.push('unit_price');
+    }
+
+    // 在庫数：半角数字5桁以内（0〜99999）
+    if (data.stock_quantity === '') {
+        errors.push('在庫数を入力してください。');
+        errorFields.push('stock_quantity');
+    } else if (!/^\d{1,5}$/.test(data.stock_quantity)) {
+        errors.push('在庫数は半角数字5桁以内（0〜99999）で入力してください。');
+        errorFields.push('stock_quantity');
+    }
+
+    if (errors.length > 0) {
+        showErrors(errors, errorFields);
+        return;
+    }
+
+    // バリデーションOK → 裏側のPHPへ送信してDB登録
+    submitBtn.disabled = true;
+    try {
+        const formData = new FormData();
+        Object.entries(data).forEach(([k, v]) => formData.append(k, v));
+
+        const res = await fetch(REGISTER_API_URL, {
+            method: 'POST',
+            body: formData,
+        });
+        const result = await res.json();
+
+        if (result.success) {
+            location.href = COMPLETE_PAGE_URL;
+        } else {
+            showErrors(
+                result.errors || ['登録に失敗しました。'],
+                result.errorFields || []
+            );
+        }
+    } catch (err) {
+        showErrors(['サーバーとの通信に失敗しました。PHPサーバーが起動しているか確認してください。']);
+    } finally {
+        submitBtn.disabled = false;
+    }
+});
 </script>
+
 </body>
 </html>
