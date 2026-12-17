@@ -173,9 +173,10 @@ document.getElementById('btn-search').addEventListener('click', () => {
   renderTable(filtered);
 });
 
-// 13000 画面遷移処理（仮動作）
+// 13000 新規登録画面へ遷移
 document.getElementById('btn-new').addEventListener('click', () => {
-  alert('新規登録画面へ遷移します（後ほど画面・機能を作成）');
+  location.href = 'shinki-touroku.html';
+});
 });
 
 function goToDetail(id) {
