@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>在庫詳細・編集・削除</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Meiryo", sans-serif;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    /* 画面全体 */
+    .container {
+      width: 100%;
+      max-width: 900px;
+      min-height: 500px;
+      border: 2px solid black;
+      padding: 20px;
+      background-color: white;
+    }
+
+    /* タイトル */
+    .header {
+      background-color: #165b7d;
+      color: white;
+      padding: 25px 40px;
+      margin-bottom: 40px;
+      min-height: 110px;
+      border: 2px solid #0b354a;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    /* テーブル */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 700px;
+      border-collapse: collapse;
+      margin-bottom: 60px;
+      table-layout: fixed;
+    }
+
+    th {
+      background-color: #165b7d;
+      color: white;
+      font-size: 16px;
+      padding: 10px;
+      text-align: left;
+      border: 2px solid white;
+    }
+
+    td {
+      background-color: #cfd4dc;
+      padding: 8px;
+      border: 2px solid white;
+      height: 44px;
+    }
+
+    /* 入力欄 */
+    input {
+      width: 100%;
+      border: none;
+      background-color: transparent;
+      font-size: 15px;
+      outline: none;
+      padding: 4px;
+    }
+
+    input:focus {
+      background-color: white;
+    }
+
+    /* 削除ボタン */
+    .delete-btn {
+      background-color: red;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 6px;
+      width: 90%;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .delete-btn:hover {
+      background-color: #cc0000;
+    }
+
+    /* 下のボタン */
+    .button-group {
+      display: flex;
+      justify-content: center;
+      gap: 120px;
+      margin-top: 40px;
+    }
+
+    .btn {
+      width: 130px;
+      height: 42px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      border: 2px solid #0b354a;
+    }
+
+    /* 変更保存 */
+    .save-btn {
+      background-color: #165b7d;
+      color: white;
+    }
+
+    .save-btn:hover {
+      background-color: #114763;
+    }
+
+    /* キャンセル */
+    .cancel-btn {
+      background-color: white;
+      color: black;
+    }
+
+    .cancel-btn:hover {
+      background-color: #f0f0f0;
+    }
+
+    @media (max-width: 600px) {
+      .button-group {
+        gap: 15px;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- タイトル -->
+    <div class="header">
+      <h1>在庫詳細・編集・削除</h1>
+    </div>
+
+    <!-- 在庫情報 -->
+    <form id="inventoryForm">
+
+      <div class="table-wrapper">
+        <table>
+
+          <thead>
+            <tr>
+              <th>管理番号</th>
+              <th>メーカー</th>
+              <th>製品名</th>
+              <th>製品番号</th>
+              <th>単価</th>
+              <th>在庫数</th>
+              <th>削除</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+
+              <!-- 管理番号 -->
+              <td>
+                <input
+                  type="text"
+                  id="id"
+                  name="id"
+                  value="001"
+                  readonly
+                >
+              </td>
+
+              <!-- メーカー -->
+              <td>
+                <input
+                  type="text"
+                  id="maker"
+                  name="maker"
+                  value="PILOT"
+                >
+              </td>
+
+              <!-- 製品名 -->
+              <td>
+                <input
+                  type="text"
+                  id="product_name"
+                  name="product_name"
+                  value="ボールペン"
+                >
+              </td>
+
+              <!-- 製品番号 -->
+              <td>
+                <input
+                  type="text"
+                  id="product_number"
+                  name="product_number"
+                  value="BP001"
+                >
+              </td>
+
+              <!-- 単価 -->
+              <td>
+                <input
+                  type="number"
+                  id="price"
+                  name="price"
+                  value="150"
+                  min="0"
+                >
+              </td>
+
+              <!-- 在庫数 -->
+              <td>
+                <input
+                  type="number"
+                  id="stock"
+                  name="stock"
+                  value="10"
+                  min="0"
+                >
+              </td>
+
+              <!-- 削除 -->
+              <td style="text-align:center;">
+                <button
+                  type="button"
+                  class="delete-btn"
+                  onclick="deleteInventory()"
+                >
+                  削除
+                </button>
+              </td>
+
+            </tr>
+          </tbody>
+
+        </table>
+      </div>
+
+      <!-- 操作ボタン -->
+      <div class="button-group">
+
+        <button
+          type="submit"
+          class="btn save-btn"
+        >
+          変更保存
+        </button>
+
+        <button
+          type="button"
+          class="btn cancel-btn"
+          onclick="cancelEdit()"
+        >
+          キャンセル
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <script>
+
+    // 在庫情報の変更保存
+    document.getElementById("inventoryForm")
+      .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        const inventory = {
+          id: document.getElementById("id").value,
+          maker: document.getElementById("maker").value,
+          product_name: document.getElementById("product_name").value,
+          product_number: document.getElementById("product_number").value,
+          price: Number(document.getElementById("price").value),
+          stock: Number(document.getElementById("stock").value)
+        };
+
+        console.log("変更内容:", inventory);
+
+        alert("変更内容を確認しました");
+
+        // AWSの更新APIとの接続処理を追加する場所
+
+      });
+
+
+    // 在庫情報の削除
+    function deleteInventory() {
+
+      const result = confirm(
+        "この在庫情報を削除してもよろしいですか？"
+      );
+
+      if (result) {
+
+        const id = document.getElementById("id").value;
+
+        console.log("削除対象:", id);
+
+        alert("削除を確認しました");
+
+        // AWSの削除APIとの接続処理を追加する場所
+
+      }
+
+    }
+
+
+    // キャンセル
+    function cancelEdit() {
+      window.history.back();
+    }
+
+  </script>
+
+</body>
+</html>
