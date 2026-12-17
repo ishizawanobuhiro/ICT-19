@@ -1,34 +1,130 @@
-// サンプルデータ（本来はデータベース等から取得します）
-const sampleData = [
-  { id: '1001', maker: 'ゼブラ', name: 'サラサクリップ 0.5 黒', code: 'JJ15-BK', price: 110, stock: 15 },
-  { id: '1002', maker: 'コクヨ', name: 'キャンパスノート A4', code: 'ノ-201A', price: 180, stock: 2 }, // 在庫不足
-  { id: '1003', maker: '三菱鉛筆', name: 'ジェットストリーム 0.7', code: 'SXN15007', price: 150, stock: 20 },
-  { id: '1004', maker: 'トンボ鉛筆', name: 'MONO 消しゴム L', code: 'PE-04A', price: 100, stock: 1 }  // 在庫不足
-];
-
 // 在庫不足とみなす境界値（設定値以下で警告）
 const LOW_STOCK_THRESHOLD = 3;
 
-// localStorage でデータを共有するためのキーとヘルパー関数
+// localStorage でデータを共有するためのキー
 const STORAGE_KEY = 'inventoryData';
+const CSV_FILE_PATH = 'stationery_dummy_data.csv';
+
+let inventoryCache = [];
 
 function getInventoryData() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) {
-    return JSON.parse(saved);
-  }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleData));
-  return [...sampleData];
+  return inventoryCache;
 }
 
 function saveInventoryData(data) {
+  inventoryCache = data;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+// 1行分のCSVを引用符を考慮して分割する関数
+function parseCsvLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    const next = line[i + 1];
+
+    if (ch === '"' && inQuotes && next === '"') {
+      current += '"';
+      i++;
+    } else if (ch === '"') {
+      inQuotes = !inQuotes;
+    } else if (ch === ',' && !inQuotes) {
+      result.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+// CSVテキストを在庫オブジェクト配列に変換する関数
+function parseCsvToInventory(csvText) {
+  const lines = csvText
+    .replace(/^\uFEFF/, '') // BOM除去
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => line.length > 0);
+
+  if (lines.length < 2) return [];
+
+  const headers = parseCsvLine(lines[0]).map(h => h.replace(/^"|"$/g, '').trim());
+
+  const findIndex = (candidates, fallbackIndex) => {
+    for (const name of candidates) {
+      const idx = headers.indexOf(name);
+      if (idx !== -1) return idx;
+    }
+    return fallbackIndex;
+  };
+
+  const idxId = findIndex(['管理番号', 'id'], 0);
+  const idxMaker = findIndex(['メーカー名', 'メーカー', 'maker'], 1);
+  const idxName = findIndex(['製品名', '商品名', 'name', 'product_name'], 2);
+  const idxCode = findIndex(['製品番号', '型番', 'code', 'product_number'], 3);
+  const idxPrice = findIndex(['単価', 'price'], 4);
+  const idxStock = findIndex(['在庫数', '在庫', 'stock'], 5);
+
+  const items = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = parseCsvLine(lines[i]);
+    const id = cols[idxId] ?? '';
+    if (!id) continue;
+
+    items.push({
+      id: String(id),
+      maker: cols[idxMaker] ?? '',
+      name: cols[idxName] ?? '',
+      code: cols[idxCode] ?? '',
+      price: Number(cols[idxPrice]) || 0,
+      stock: Number(cols[idxStock]) || 0
+    });
+  }
+  return items;
+}
+
+// localStorage または stationery_dummy_data.csv から初期データを読み込む
+async function loadInitialInventory() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        inventoryCache = parsed;
+        return inventoryCache;
+      }
+    } catch (e) {
+      console.warn('localStorageの読み込みに失敗したためCSVから再取得します:', e);
+    }
+  }
+
+  const response = await fetch(`${CSV_FILE_PATH}?t=${Date.now()}`);
+  if (!response.ok) {
+    throw new Error(`CSVの取得に失敗しました (HTTP ${response.status})`);
+  }
+  const csvText = await response.text();
+  const data = parseCsvToInventory(csvText);
+  saveInventoryData(data);
+  return data;
 }
 
 // 一覧表示を画面に描画する関数
 function renderTable(data) {
   const tbody = document.getElementById('inventory-list');
   tbody.innerHTML = ''; // 一旦クリア
+
+  if (!data || data.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" style="text-align:center;">該当する在庫データがありません</td>
+      </tr>
+    `;
+    return;
+  }
 
   data.forEach(item => {
     const tr = document.createElement('tr');
@@ -57,9 +153,11 @@ document.getElementById('btn-search').addEventListener('click', () => {
   const statusFilter = document.getElementById('filter-status').value;
 
   const filtered = getInventoryData().filter(item => {
-    // キーワード検索（製品名またはメーカー名）
-    const matchKeyword = item.name.toLowerCase().includes(keyword) ||
-                         item.maker.toLowerCase().includes(keyword);
+    // キーワード検索（製品名またはメーカー名または管理番号）
+    const matchKeyword =
+      item.name.toLowerCase().includes(keyword) ||
+      item.maker.toLowerCase().includes(keyword) ||
+      item.id.toLowerCase().includes(keyword);
 
     // ステータス絞り込み
     let matchStatus = true;
@@ -85,4 +183,19 @@ function goToDetail(id) {
 }
 
 // 初期表示
-renderTable(getInventoryData());
+(async function init() {
+  try {
+    const data = await loadInitialInventory();
+    renderTable(data);
+  } catch (err) {
+    console.error(err);
+    const tbody = document.getElementById('inventory-list');
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" style="text-align:center;color:#d9534f;">
+          stationery_dummy_data.csv の読み込みに失敗しました。配置場所を確認してください。
+        </td>
+      </tr>
+    `;
+  }
+})();
