@@ -289,26 +289,65 @@
 
   <script>
 
+    const STORAGE_KEY = "inventoryData";
+    const params = new URLSearchParams(location.search);
+    const targetId = params.get("id");
+
+    function loadInventoryList() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveInventoryList(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    // URLの ?id=... から対象データを読み込む
+    function initDetailForm() {
+      if (!targetId) return;
+      const list = loadInventoryList();
+      const item = list.find(row => String(row.id) === String(targetId));
+      if (!item) return;
+
+      document.getElementById("id").value = item.id ?? "";
+      document.getElementById("maker").value = item.maker ?? "";
+      document.getElementById("product_name").value = item.name ?? "";
+      document.getElementById("product_number").value = item.code ?? "";
+      document.getElementById("price").value = item.price ?? 0;
+      document.getElementById("stock").value = item.stock ?? 0;
+    }
+
+    initDetailForm();
+
     // 在庫情報の変更保存
     document.getElementById("inventoryForm")
       .addEventListener("submit", function(event) {
 
         event.preventDefault();
 
-        const inventory = {
+        const updatedItem = {
           id: document.getElementById("id").value,
-          maker: document.getElementById("maker").value,
-          product_name: document.getElementById("product_name").value,
-          product_number: document.getElementById("product_number").value,
+          maker: document.getElementById("maker").value.trim(),
+          name: document.getElementById("product_name").value.trim(),
+          code: document.getElementById("product_number").value.trim(),
           price: Number(document.getElementById("price").value),
           stock: Number(document.getElementById("stock").value)
         };
 
-        console.log("変更内容:", inventory);
+        const list = loadInventoryList();
+        const index = list.findIndex(row => String(row.id) === String(updatedItem.id));
+        if (index !== -1) {
+          list[index] = updatedItem;
+          saveInventoryList(list);
+        }
 
-        alert("変更内容を確認しました");
-
-        // AWSの更新APIとの接続処理を追加する場所
+        alert("変更内容を保存しました");
+        location.href = "index.html";
 
       });
 
@@ -323,12 +362,11 @@
       if (result) {
 
         const id = document.getElementById("id").value;
+        const list = loadInventoryList().filter(row => String(row.id) !== String(id));
+        saveInventoryList(list);
 
-        console.log("削除対象:", id);
-
-        alert("削除を確認しました");
-
-        // AWSの削除APIとの接続処理を追加する場所
+        alert("削除しました");
+        location.href = "index.html";
 
       }
 
@@ -337,7 +375,7 @@
 
     // キャンセル
     function cancelEdit() {
-      window.history.back();
+      location.href = "index.html";
     }
 
   </script>
